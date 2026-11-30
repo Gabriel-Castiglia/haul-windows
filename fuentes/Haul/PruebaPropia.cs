@@ -52,6 +52,7 @@ public static class PruebaPropia
             Bloque("Saved queue: rows", () => FilasCola(Path.Combine(raiz, "filas")));
             Bloque("Folder names and yt-dlp arguments", NombresYArgumentos);
             Bloque("Rows: failing, moving, error colour", Filas);
+            Bloque("Files a cancelled download leaves", () => Restos(Path.Combine(raiz, "restos")));
             Bloque("Process that leaves another one behind", Rezagado);
             if (red) Bloque("GitHub (network)", () => Red(Path.Combine(raiz, "red")));
             else Linea("SKIP GitHub (network): run with --red to include it");
@@ -153,6 +154,22 @@ public static class PruebaPropia
 
     // A process that exits while a child it started keeps its output open (as ffmpeg left behind by yt-dlp could):
     // the wait ends after the grace time, off the calling thread, and the child is stopped with it.
+    // The line that names the file can be read after yt-dlp has already created its partial file: that file is still
+    // this download's, while an earlier download of the same video stays.
+    private static void Restos(string carpeta)
+    {
+        Directory.CreateDirectory(carpeta);
+        var viejo = Path.Combine(carpeta, "Video.webm");
+        var parcial = Path.Combine(carpeta, "Video.mp4.part");
+        File.WriteAllText(viejo, "an earlier download");
+        File.SetLastWriteTimeUtc(viejo, DateTime.UtcNow.AddHours(-1));
+        var e = new Elemento("https://www.example.com/watch?v=x", Formato.Video, carpeta) { Inicio = DateTime.UtcNow.AddMinutes(-1) };
+        File.WriteAllText(parcial, "begun before its name was read");
+        e.Procesar("INFO\tVideo\tSomeone\t60\tNA\tVideo.mp4");
+        e.BorrarRestos();
+        Comprobar("cancelled: its partial file is deleted, the earlier download kept", !File.Exists(parcial) && File.Exists(viejo));
+    }
+
     private static void Rezagado()
     {
         var antes = ProcesoVigilado.Gracia;
@@ -248,10 +265,14 @@ public static class PruebaPropia
         Comprobar("5 files read", l.Archivos.Count == 5);
         Comprobar("newer than the running Haul", Versiones.EsNueva(l));
         var a = Versiones.Archivos(l);
-        Comprobar("setup, checksums and signature chosen", a is { } x && x.instalador.EndsWith("/haul-setup.exe") && x.sumas.EndsWith("/SHA256SUMS.txt")
-                  && x.firma.EndsWith("/release.sig"));
+        Comprobar("setup, checksums and signature chosen", a is { } x && x.instalador.EndsWith("/haul-setup.exe") && x.sumas!.EndsWith("/SHA256SUMS.txt")
+                  && x.firma!.EndsWith("/release.sig") && x.firmaInstalador == null);
         var sinFirma = Actualizacion.Leer(json.Replace("release.sig", "release.txt"));
         Comprobar("without the author's signature nothing is installable", Versiones.Archivos(sinFirma) == null);
+        // from now on a release carries the setup program's own signature, which is enough by itself
+        var propia = Actualizacion.Leer("""{"tag_name":"v9.8.0","assets":[{"name":"haul-setup.exe","browser_download_url":"https://example.invalid/s.exe"},"""
+                                        + """{"name":"haul-setup.exe.sig","browser_download_url":"https://example.invalid/s.sig"}]}""");
+        Comprobar("the setup program's own signature is enough", Versiones.Archivos(propia) is { } y && y.firmaInstalador!.EndsWith("/s.sig") && y.sumas == null);
         // release.sig: real signatures by the author's two keys (the PC's, the Mac's) of the same bytes; any change is refused
         var firmado = System.Text.Encoding.UTF8.GetBytes("0123456789abcdef0123456789abcdef0123456789abcdef0123456789ABCDEF  Vigia-Setup-9.9.9.exe\n"
                                                          + "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff *Vigia_Manual_EN.pdf\n");
@@ -262,7 +283,22 @@ public static class PruebaPropia
                   && !ReleaseSignature.Valid(cambiado, firmaPc) && !ReleaseSignature.Valid(cambiado, firmaMac)
                   && !ReleaseSignature.Valid(firmado, "") && !ReleaseSignature.Valid(firmado, null) && !ReleaseSignature.Valid(firmado, "not base64!"));
         var sinSumas = Actualizacion.Leer("""{"tag_name":"v9.8.0","assets":[{"name":"haul-setup.exe","browser_download_url":"https://example.invalid/s.exe"}]}""");
-        Comprobar("without SHA256SUMS.txt nothing is installable", Versiones.Archivos(sinSumas) == null && sinSumas.Pagina == null);
+        Comprobar("without any signature nothing is installable", Versiones.Archivos(sinSumas) == null && sinSumas.Pagina == null);
+        // the yt-dlp project's real signature of the checksum list bundled with Haul, with the key inside Haul
+        byte[] Recurso(string nombre)
+        {
+            using var r = typeof(PruebaPropia).Assembly.GetManifestResourceStream(nombre)!;
+            using var m = new MemoryStream();
+            r.CopyTo(m);
+            return m.ToArray();
+        }
+        var listaYt = Recurso("yt-dlp.sums");
+        var firmaYt = Recurso("yt-dlp.sums.sig");
+        var listaCambiada = (byte[])listaYt.Clone(); listaCambiada[10] ^= 1;
+        var firmaCambiada = (byte[])firmaYt.Clone(); firmaCambiada[^5] ^= 1;
+        Comprobar("yt-dlp's signature of its checksum list: valid, and any change refused",
+                  FirmaYtDlp.Valida(listaYt, firmaYt) && !FirmaYtDlp.Valida(listaCambiada, firmaYt) && !FirmaYtDlp.Valida(listaYt, firmaCambiada)
+                  && !FirmaYtDlp.Valida(listaYt, []) && !FirmaYtDlp.Valida(listaYt, firmado));
         var vieja = Actualizacion.Leer("""{"tag_name":"v1.0.0","assets":[]}""");
         Comprobar("an older release is not offered", !Versiones.EsNueva(vieja));
     }
@@ -471,19 +507,20 @@ public static class PruebaPropia
     private static void Red(string carpeta)
     {
         var haul = Task.Run(Versiones.UltimoAsync).GetAwaiter().GetResult();
-        Comprobar($"latest Haul release ({haul.Etiqueta}) has its setup, checksums and signature", Versiones.Archivos(haul) != null);
-        if (Versiones.Archivos(haul) is { } a)
+        Comprobar($"latest Haul release ({haul.Etiqueta}) has its setup and a signature", Versiones.Archivos(haul) != null);
+        if (Versiones.Archivos(haul) is { sumas: not null, firma: not null } a)
         {
             using var http = Actualizacion.Cliente(TimeSpan.FromSeconds(30));
-            var bytes = Task.Run(() => http.GetByteArrayAsync(a.sumas)).GetAwaiter().GetResult();
+            var bytes = Task.Run(() => http.GetByteArrayAsync(a.sumas!)).GetAwaiter().GetResult();
             var sumas = System.Text.Encoding.UTF8.GetString(bytes);
             Comprobar("its SHA256SUMS.txt names haul-setup.exe", Actualizacion.HashDe(sumas, Versiones.Instalador) != null);
             Comprobar("its SHA256SUMS.txt carries a valid signature of the author",
-                      ReleaseSignature.Valid(bytes, Task.Run(() => http.GetStringAsync(a.firma)).GetAwaiter().GetResult()));
+                      ReleaseSignature.Valid(bytes, Task.Run(() => http.GetStringAsync(a.firma!)).GetAwaiter().GetResult()));
         }
         var yt = Task.Run(() => Actualizacion.UltimoAsync(MotorYtDlp.Repositorio)).GetAwaiter().GetResult();
-        Comprobar($"latest yt-dlp release ({yt.Etiqueta}) has yt-dlp.exe and SHA2-256SUMS and a valid tag",
-                  yt.Archivo(MotorYtDlp.Ejecutable) != null && yt.Archivo(MotorYtDlp.Sumas) != null && MotorYtDlp.EsEtiqueta(yt.Etiqueta));
+        Comprobar($"latest yt-dlp release ({yt.Etiqueta}) has yt-dlp.exe, SHA2-256SUMS and its signature, and a valid tag",
+                  yt.Archivo(MotorYtDlp.Ejecutable) != null && yt.Archivo(MotorYtDlp.Sumas) != null && yt.Archivo(MotorYtDlp.FirmaSumas) != null
+                  && MotorYtDlp.EsEtiqueta(yt.Etiqueta));
 
         // A real update of yt-dlp into the temporary folder: download, checksum, "--version", mark, use.
         MotorYtDlp.Raiz = carpeta;

@@ -108,6 +108,10 @@ public sealed class Elemento : Observable
     private string? baseArchivo;
     private HashSet<string> previos = new(StringComparer.OrdinalIgnoreCase);
 
+    // When this download's yt-dlp started. The line that names the file can be read after yt-dlp has already created
+    // its partial file; a file changed since this moment is this download's, not one that was there before.
+    public DateTime Inicio { get; set; }
+
     // A retry pressed by the user starts over; an automatic one keeps the partial files, which
     // yt-dlp resumes, and the list of files that existed before the first attempt.
     public void Reiniciar(bool automatico = false)
@@ -245,7 +249,14 @@ public sealed class Elemento : Observable
                                        System.IO.Path.GetFileNameWithoutExtension(p));
         if (string.Equals(b, baseArchivo, StringComparison.OrdinalIgnoreCase)) return;   // a retry of the same file
         baseArchivo = b;
-        previos = new HashSet<string>(Archivos(), StringComparer.OrdinalIgnoreCase);
+        previos = new HashSet<string>(Archivos().Where(AnteriorAlInicio), StringComparer.OrdinalIgnoreCase);
+    }
+
+    // Whether a file was there before this download started (always, when the start is not known).
+    private bool AnteriorAlInicio(string f)
+    {
+        try { return Inicio == default || System.IO.File.GetLastWriteTimeUtc(f) < Inicio; }
+        catch { return true; }   // unreadable: kept, never deleted by mistake
     }
 
     // Every file named "<base>.<anything>": the final file, the separate picture and sound

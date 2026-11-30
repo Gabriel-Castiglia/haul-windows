@@ -104,7 +104,7 @@ public partial class MainWindow
             var archivos = Versiones.Archivos(l);
             int r = AcercaDe.PreguntarVersion(this, nueva, archivos != null);
             if (r == AcercaDe.Novedades) Herramientas.Abrir(l.Pagina ?? Versiones.Pagina);
-            else if (r == AcercaDe.Ahora && archivos is { } a) await InstalarAsync(nueva, a.instalador, a.sumas, a.firma);
+            else if (r == AcercaDe.Ahora && archivos is { } a) await InstalarAsync(nueva, a.instalador, a.firmaInstalador, a.sumas, a.firma);
         }
         finally
         {
@@ -112,13 +112,16 @@ public partial class MainWindow
         }
     }
 
-    private async Task InstalarAsync(Version nueva, string urlInstalador, string urlSumas, string urlFirma)
+    private async Task InstalarAsync(Version nueva, string urlInstalador, string? urlFirmaInstalador, string? urlSumas, string? urlFirma)
     {
         var instalador = Path.Combine(Versiones.CarpetaDescarga, Versiones.Instalador);
         try
         {
             var progreso = new Progress<int>(p => MostrarEstado(p >= 0 ? T("DownloadingHaulPercent", nueva, p) : T("DownloadingHaul", nueva)));
-            var hash = await Actualizacion.DescargarVerificadoAsync(urlInstalador, urlSumas, Versiones.Instalador, instalador, progreso, urlFirma);
+            // the setup program's own signature, or else the signed checksum list of a release made before it
+            var hash = urlFirmaInstalador != null
+                ? await Actualizacion.DescargarFirmadoAsync(urlInstalador, urlFirmaInstalador, instalador, progreso)
+                : await Actualizacion.DescargarVerificadoAsync(urlInstalador, urlSumas!, Versiones.Instalador, instalador, progreso, urlFirma);
 
             if (cola.HayTrabajo)
             {

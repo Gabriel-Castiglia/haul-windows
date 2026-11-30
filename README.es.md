@@ -64,8 +64,8 @@ ver [Actualizaciones](#actualizaciones).
 
 Los archivos no están firmados con un certificado comercial, así que la primera vez Windows
 SmartScreen puede mostrar «Windows protegió su PC». «Más información» → «Ejecutar de todas formas» los
-abre. El archivo `SHA256SUMS.txt` de cada versión permite comprobar antes la descarga:
-`Get-FileHash haul-setup.exe`.
+abre. Cada versión trae `haul-setup.exe.sig`, la firma del
+autor del instalador, que Haul comprueba antes de una actualización.
 
 ## Desinstalación
 
@@ -239,10 +239,11 @@ curso»), y su avance se ve en la línea de abajo.
 
 ![La pregunta por una versión nueva](docs/images/update-es.png)
 
-Con «Actualizar ahora» todo pasa solo: Haul comprueba primero que el `SHA256SUMS.txt` de la versión
-lleve la firma del autor (`release.sig`, que se comprueba con dos claves que trae Haul; una versión sin firma
-válida se rechaza y solo se puede descargar a mano desde su página), después descarga `haul-setup.exe` y lo
-compara con ese `SHA256SUMS.txt`; un archivo que no coincide se borra y no se ejecuta nunca. Justo antes
+Con «Actualizar ahora» todo pasa solo: Haul descarga `haul-setup.exe` con la firma del autor
+(`haul-setup.exe.sig`, que se comprueba con dos claves que trae Haul) y lo comprueba; un archivo que la firma no
+valida se borra y no se ejecuta nunca, y una versión sin firma válida solo se puede descargar a mano desde su página.
+Una versión anterior no trae ese archivo: Haul comprueba entonces que su `SHA256SUMS.txt` lleve
+la firma del autor (`release.sig`) y compara el instalador con esa lista. Justo antes
 de ejecutarlo lo vuelve a comprobar y lo mantiene abierto, de modo que ningún otro programa pueda
 cambiarlo, reemplazarlo ni borrarlo hasta que Haul se haya cerrado. Si hay
 una descarga en curso, Haul pregunta antes («Hay descargas en la cola»): «Actualizar ahora» (la
@@ -261,7 +262,8 @@ FFmpeg ni Deno; ejecutar `haul-setup.exe` a mano los actualiza.
 vino al instalarlo. Una vez por día (mientras esté marcada «Actualizar yt-dlp solo», como viene) y
 cada vez que se pulsa «Actualizar yt-dlp», Haul le pregunta a GitHub por la última versión oficial de
 yt-dlp. Una más nueva se descarga en `%LOCALAPPDATA%\Haul\yt-dlp\<versión>\`, se compara con el
-`SHA2-256SUMS` de la versión y se ejecuta una vez para confirmar su número de versión; solo entonces
+`SHA2-256SUMS` de la versión, que tiene que traer la firma del proyecto yt-dlp (`SHA2-256SUMS.sig`, que se comprueba
+con la clave pública del proyecto que viene dentro de Haul), y se ejecuta una vez para confirmar su número de versión; solo entonces
 Haul empieza a usarla, y la línea de abajo de la ventana dice «actualizado por Haul». Una descarga que
 ya estaba en curso termina con la copia con la que empezó; las siguientes usan la nueva. La copia que
 vino con Haul no se cambia nunca y se vuelve a usar si no hay una copia comprobada más nueva; las

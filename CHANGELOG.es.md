@@ -5,6 +5,20 @@ Todos los cambios importantes de Haul para Windows. Las versiones siguen el
 
 [English](CHANGELOG.md) · Español · [日本語](CHANGELOG.ja.md)
 
+## Sin publicar
+### Cambiado
+
+- **Las actualizaciones de yt-dlp se comprueban con la firma del proyecto yt-dlp:** el `SHA2-256SUMS` de la versión
+  tiene que traer un `SHA2-256SUMS.sig` válido, que se comprueba con la clave pública del proyecto que viene dentro de
+  Haul; hasta ahora la lista solo probaba que la descarga no estaba dañada.
+- **Las actualizaciones de Haul comprueban la firma del instalador** (`haul-setup.exe.sig`, con una de las dos claves
+  del autor). Una versión sin ella se sigue comprobando como antes, por su `SHA256SUMS.txt` firmado.
+
+### Corregido
+
+- **Cancelar una descarga ya no deja su archivo parcial** cuando yt-dlp lo creó antes de que Haul leyera la línea que
+  lo nombra: un archivo modificado después de empezar la descarga es de esa descarga, aunque su nombre se lea tarde.
+
 ## 1.8.0 - 2026-11-27
 ### Añadido
 

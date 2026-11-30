@@ -62,8 +62,8 @@ one Haul remains. An older version cannot be installed over a newer one. Haul ca
 see [Updates](#updates).
 
 The files are not signed with a commercial certificate, so the first time Windows SmartScreen may show
-"Windows protected your PC". "More info" → "Run anyway" opens them. The `SHA256SUMS.txt` file of
-each release lets you check the download first: `Get-FileHash haul-setup.exe`.
+"Windows protected your PC". "More info" → "Run anyway" opens them. Each release carries
+`haul-setup.exe.sig`, the author's signature of the setup program, which Haul checks before an update.
 
 ## Uninstallation
 
@@ -228,10 +228,11 @@ Haul is already under way"), and its progress shows in the bottom line.
 
 ![The question about a new version](docs/images/update-en.png)
 
-With "Update now" everything happens by itself: Haul first checks that the release's `SHA256SUMS.txt`
-carries the author's signature (`release.sig`, checked against two keys built into Haul; a release without a
-valid one is refused, and can only be downloaded by hand from its page), then downloads `haul-setup.exe` and
-checks it against that `SHA256SUMS.txt`; a file that does not match is deleted and never run. Right
+With "Update now" everything happens by itself: Haul downloads `haul-setup.exe` with the author's signature of
+it (`haul-setup.exe.sig`, checked against two keys built into Haul) and checks it; a file that it does not validate is
+deleted and never run, and a release without a valid signature can only be downloaded by hand from its page. An
+earlier release has no such file: Haul then checks that its `SHA256SUMS.txt` carries the author's
+signature (`release.sig`) and the setup program against that list. Right
 before it runs, the file is checked again and kept open so that no other program can change, replace or
 delete it until Haul has closed.
 If a download is running, Haul asks first ("There are downloads in the queue"): "Update now" (the
@@ -249,8 +250,9 @@ Deno; running `haul-setup.exe` by hand upgrades them.
 **yt-dlp.** Sites change often, so Haul can also bring a newer yt-dlp than the one it was installed
 with. Once a day (while "Update yt-dlp by itself" is checked, as it is by default) and whenever
 "Update yt-dlp" is pressed, Haul asks GitHub for yt-dlp's latest official release. A newer one
-is downloaded to `%LOCALAPPDATA%\Haul\yt-dlp\<version>\`, checked against the release's `SHA2-256SUMS`,
-and run once to confirm its version number; only then Haul starts using it, and the bottom line of the
+is downloaded to `%LOCALAPPDATA%\Haul\yt-dlp\<version>\`, checked against the release's `SHA2-256SUMS`, which
+must carry the yt-dlp project's signature (`SHA2-256SUMS.sig`, checked with the project's public key that ships
+inside Haul), and run once to confirm its version number; only then Haul starts using it, and the bottom line of the
 window says "updated by Haul". A download already running finishes with the copy it started with; the
 next ones use the new copy. The copy installed with Haul is never changed and is used again whenever no
 newer checked copy exists; older downloaded copies are removed when Haul starts. The "Engine: yt-dlp"

@@ -131,15 +131,20 @@ public static class Actualizacion
     // Downloads one file of a release to "ruta" after reading its hash from the release's checksum list, and
     // checks it. Throws, leaving no file behind, if the list does not name it or the hash does not match.
     // "progreso" receives the percentage, or -1 when the size is unknown. Returns the expected hash, so the file can be
-    // checked again right before it is used. "urlFirma" (Haul's own releases; yt-dlp has none): the author's signature of
-    // the list, checked before anything is downloaded; a list it does not validate throws.
+    // checked again right before it is used. The list must carry its signature, checked before anything is downloaded:
+    // "urlFirma", the author's (Haul's own releases), or "urlFirmaYtDlp", the yt-dlp project's (FirmaYtDlp); a list it
+    // does not validate throws.
     public static async Task<string> DescargarVerificadoAsync(string url, string urlSumas, string nombre, string ruta, IProgress<int>? progreso,
-                                                              string? urlFirma = null)
+                                                              string? urlFirma = null, string? urlFirmaYtDlp = null)
     {
         using var http = Cliente(TimeSpan.FromMinutes(15));
         var bytesSumas = await http.GetByteArrayAsync(urlSumas);
         if (urlFirma != null && !ReleaseSignature.Valid(bytesSumas, await http.GetStringAsync(urlFirma)))
             throw new InvalidDataException(Loc.T("BadSignature"));
+        if (urlFirmaYtDlp != null && !FirmaYtDlp.Valida(bytesSumas, await http.GetByteArrayAsync(urlFirmaYtDlp)))
+            throw new InvalidDataException(Loc.T("YtDlpBadSignature"));
+        if (urlFirma == null && urlFirmaYtDlp == null)
+            throw new InvalidDataException(Loc.T("BadSignature"));     // an unsigned list is never trusted
         var esperado = HashDe(System.Text.Encoding.UTF8.GetString(bytesSumas), nombre)
                        ?? throw new InvalidDataException(Loc.T("NotInChecksums", nombre));
         Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
@@ -155,6 +160,28 @@ public static class Actualizacion
         if (!Verificar(ruta, esperado))
             throw new InvalidDataException(Loc.T("ChecksumMismatch", nombre));
         return esperado;
+    }
+
+    // Downloads a file that carries the author's own signature ("urlFirma", over its bytes) and checks it. Throws,
+    // leaving no file behind, if the signature does not validate it. Returns the file's hash, so it can be checked
+    // again right before it is used.
+    public static async Task<string> DescargarFirmadoAsync(string url, string urlFirma, string ruta, IProgress<int>? progreso)
+    {
+        using var http = Cliente(TimeSpan.FromMinutes(15));
+        var firma = await http.GetStringAsync(urlFirma);       // first: without it nothing is downloaded
+        Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+        try
+        {
+            await BajarAsync(http, url, ruta, progreso);
+            if (!ReleaseSignature.Valid(await File.ReadAllBytesAsync(ruta), firma))
+                throw new InvalidDataException(Loc.T("BadSignature"));
+            return Sha256(ruta);
+        }
+        catch
+        {
+            try { File.Delete(ruta); } catch { /* nothing was written */ }
+            throw;
+        }
     }
 
     private static async Task BajarAsync(HttpClient http, string url, string ruta, IProgress<int>? progreso)

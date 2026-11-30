@@ -20,8 +20,9 @@ namespace Haul.Core;
 // Newer copies of yt-dlp, downloaded by Haul itself from the official releases on GitHub.
 //
 // The copy installed with Haul lives in Program Files, which a user cannot write to, so every newer copy goes to
-// %LOCALAPPDATA%\Haul\yt-dlp\<version>\yt-dlp.exe, one folder per version. A copy is kept only after its SHA-256
-// matches the release's SHA2-256SUMS and it answers its own version number. It is downloaded and checked in
+// %LOCALAPPDATA%\Haul\yt-dlp\<version>\yt-dlp.exe, one folder per version. A copy is kept only after the release's
+// SHA2-256SUMS carries the yt-dlp project's signature (SHA2-256SUMS.sig, FirmaYtDlp), its SHA-256 matches that list
+// and it answers its own version number. It is downloaded and checked in
 // "<version>.download", and only then that folder is renamed to "<version>": a folder with a version for its name is
 // one that passed every check, so no separate mark is written (earlier versions wrote a verified.txt that was never
 // read; it is ignored, and removed with its folder). Downloads already running keep the copy they started with (its
@@ -32,6 +33,7 @@ public static partial class MotorYtDlp
     public const string Repositorio = "yt-dlp/yt-dlp";
     public const string Ejecutable = "yt-dlp.exe";
     public const string Sumas = "SHA2-256SUMS";
+    public const string FirmaSumas = "SHA2-256SUMS.sig";
     private const string Temporal = ".download";
 
     // Where the downloaded copies go; the self-test points it to a folder of its own.
@@ -110,9 +112,12 @@ public static partial class MotorYtDlp
                 throw new InvalidDataException(Loc.T("YtDlpOddTag", l.Etiqueta));
             var urlExe = l.Archivo(Ejecutable);
             var urlSumas = l.Archivo(Sumas);
+            var urlFirma = l.Archivo(FirmaSumas);
             if (urlExe == null || urlSumas == null)
                 throw new InvalidDataException(Loc.T("YtDlpNoFiles", l.Etiqueta, Ejecutable, Sumas));
-            var instalada = await InstalarAsync(Raiz, l.Etiqueta, urlExe, urlSumas, progreso);
+            if (urlFirma == null)
+                throw new InvalidDataException(Loc.T("YtDlpNoFiles", l.Etiqueta, Sumas, FirmaSumas));
+            var instalada = await InstalarAsync(Raiz, l.Etiqueta, urlExe, urlSumas, urlFirma, progreso);
             Herramientas.UsarYtDlp(instalada, l.Etiqueta);
             return (true, l.Etiqueta);
         }
@@ -123,14 +128,14 @@ public static partial class MotorYtDlp
     }
 
     // Downloads and checks one version into its own folder; returns the path of its yt-dlp.exe.
-    private static async Task<string> InstalarAsync(string raiz, string etiqueta, string urlExe, string urlSumas, IProgress<int>? progreso)
+    private static async Task<string> InstalarAsync(string raiz, string etiqueta, string urlExe, string urlSumas, string urlFirma, IProgress<int>? progreso)
     {
         var temporal = Path.Combine(raiz, etiqueta + Temporal);
         if (Directory.Exists(temporal)) Directory.Delete(temporal, true);
         var exe = Path.Combine(temporal, Ejecutable);
         try
         {
-            await Actualizacion.DescargarVerificadoAsync(urlExe, urlSumas, Ejecutable, exe, progreso);
+            await Actualizacion.DescargarVerificadoAsync(urlExe, urlSumas, Ejecutable, exe, progreso, urlFirmaYtDlp: urlFirma);
             // The checked file is run once: it must answer the version it was published as.
             var dice = await VersionDeAsync(exe);
             if (Actualizacion.Normalizar(dice) != Actualizacion.Normalizar(etiqueta))

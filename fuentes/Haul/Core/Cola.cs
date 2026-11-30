@@ -637,6 +637,7 @@ public sealed partial class Cola : Observable
         var p = new ProcesoVigilado(Herramientas.Preparar(args, e.Destino), linea => ui.BeginInvoke(() => e.Procesar(linea)));
 
         e.Etapa = Etapa.Preparando;
+        e.Inicio = DateTime.UtcNow;
         actual = e;
         try
         {

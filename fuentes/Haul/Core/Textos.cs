@@ -78,6 +78,7 @@ public static class Textos
         { "YtDlpNoFiles", "yt-dlp {0} does not include {1} and {2}." },
         { "YtDlpWrongVersion", "The downloaded yt-dlp says it is version \"{0}\", not {1}." },
         { "BadSignature", "The signature of this release is not valid: nothing was downloaded or installed. It can be downloaded by hand from its page." },
+        { "YtDlpBadSignature", "The checksum list of this yt-dlp release does not carry a valid signature of the yt-dlp project: nothing was installed." },
         { "NotInChecksums", "The checksum list does not name {0}." },
         { "ChecksumMismatch", "{0} does not match its checksum: it was deleted without running it." },
 
@@ -266,6 +267,7 @@ public static class Textos
         { "YtDlpNoFiles", "La versión {0} de yt-dlp no trae {1} y {2}." },
         { "YtDlpWrongVersion", "La copia descargada de yt-dlp dice ser la versión «{0}», no la {1}." },
         { "BadSignature", "La firma de esta versión no es válida: no se descargó ni se instaló nada. Se puede descargar a mano desde su página." },
+        { "YtDlpBadSignature", "La lista de sumas de esta versión de yt-dlp no trae una firma válida del proyecto yt-dlp: no se instaló nada." },
         { "NotInChecksums", "La lista de sumas de comprobación no nombra {0}." },
         { "ChecksumMismatch", "{0} no coincide con su suma de comprobación: se borró sin ejecutarlo." },
 
@@ -454,6 +456,7 @@ public static class Textos
         { "YtDlpNoFiles", "yt-dlp {0} には {1} と {2} が含まれていません。" },
         { "YtDlpWrongVersion", "ダウンロードした yt-dlp は、バージョン {1} ではなく「{0}」と応答しました。" },
         { "BadSignature", "このリリースの署名が有効ではないため、何もダウンロードもインストールもしていません。リリース ページから手動でダウンロードできます。" },
+        { "YtDlpBadSignature", "この yt-dlp リリースのチェックサム一覧に yt-dlp プロジェクトの有効な署名がないため、何もインストールしていません。" },
         { "NotInChecksums", "チェックサムの一覧に {0} がありません。" },
         { "ChecksumMismatch", "{0} がチェックサムと一致しないため、実行せずに削除しました。" },
 

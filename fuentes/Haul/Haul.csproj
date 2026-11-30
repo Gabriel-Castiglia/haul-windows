@@ -61,6 +61,11 @@
     <!-- The texts of the setup window, compiled here too so that the self-test checks its three tables. -->
     <Compile Include="..\..\installer\SetupUI\SetupTexts.cs" Link="Core\SetupTexts.cs" />
     <Resource Include="..\..\icono\accents\*.ico" Link="Recursos\accents\%(Filename)%(Extension)" />
+    <!-- The yt-dlp project's public key, which checks the signature of every yt-dlp update (Core\FirmaYtDlp.cs), and
+         the signed checksum list of the bundled version, which the self-test checks with it. -->
+    <EmbeddedResource Include="..\..\vendor\yt-dlp\public.key" LogicalName="yt-dlp.public.key" />
+    <EmbeddedResource Include="..\..\vendor\yt-dlp\SHA2-256SUMS" LogicalName="yt-dlp.sums" />
+    <EmbeddedResource Include="..\..\vendor\yt-dlp\SHA2-256SUMS.sig" LogicalName="yt-dlp.sums.sig" />
     <None Include="..\..\vendor\yt-dlp\yt-dlp.exe" Link="yt-dlp.exe"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <None Include="..\..\vendor\yt-dlp\licenses\*" Link="licenses\%(Filename)%(Extension)"

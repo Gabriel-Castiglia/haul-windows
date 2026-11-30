@@ -16,9 +16,10 @@ using System.IO;
 namespace Haul.Core;
 
 // The releases of Haul for Windows on GitHub. Nothing is sent but the request itself (with "Haul/<version>" as the
-// program name). Each release carries haul-setup.exe, SHA256SUMS.txt and release.sig, the author's signature of that
-// list (ReleaseSignature.cs); the update installs that setup program only after checking the signature and then the
-// setup against the list (MainWindow.Actualizacion.cs). A release without them is only offered as a page.
+// program name). Each release carries haul-setup.exe with the author's signature of it, haul-setup.exe.sig
+// (ReleaseSignature.cs); the update installs that setup program only after checking that signature
+// (MainWindow.Actualizacion.cs). A release made before that carries SHA256SUMS.txt and release.sig, the author's
+// signature of that list, and is checked through it. A release without either is only offered as a page.
 public static class Versiones
 {
     public const string Repositorio = "Gabriel-Castiglia/haul-windows";
@@ -40,9 +41,16 @@ public static class Versiones
     // Whether a release is newer than the running Haul.
     public static bool EsNueva(Actualizacion.Lanzamiento l) => Actualizacion.EsMasNueva(l.Etiqueta, Actual.ToString());
 
-    // The addresses of the setup program, of the checksum list and of its signature, when the release has all three.
-    public static (string instalador, string sumas, string firma)? Archivos(Actualizacion.Lanzamiento l) =>
-        l.Archivo(Instalador) is { } i && l.Archivo(Sumas) is { } s && l.Archivo(ReleaseSignature.AssetName) is { } f ? (i, s, f) : null;
+    // The addresses of the setup program and of what proves it is the author's: its own signature, or the signed
+    // checksum list of an earlier release. Null when the release has neither.
+    public static (string instalador, string? firmaInstalador, string? sumas, string? firma)? Archivos(Actualizacion.Lanzamiento l)
+    {
+        if (l.Archivo(Instalador) is not { } i) return null;
+        var propia = l.Archivo(Instalador + ".sig");
+        var sumas = l.Archivo(Sumas);
+        var firma = l.Archivo(ReleaseSignature.AssetName);
+        return propia != null || (sumas != null && firma != null) ? (i, propia, sumas, firma) : null;
+    }
 
     // Where the setup program is downloaded before running it.
     public static string CarpetaDescarga => Path.Combine(Path.GetTempPath(), "HaulUpdate");

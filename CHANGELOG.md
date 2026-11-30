@@ -4,6 +4,20 @@ All notable changes to Haul for Windows. Versions follow [semantic versioning](h
 
 English · [Español](CHANGELOG.es.md) · [日本語](CHANGELOG.ja.md)
 
+## Unreleased
+### Changed
+
+- **yt-dlp updates are checked by the yt-dlp project's signature:** the release's `SHA2-256SUMS` must carry a valid
+  `SHA2-256SUMS.sig`, checked with the project's public key that ships inside Haul; until now the list only proved
+  that the download was not damaged.
+- **Haul's own updates check the setup program's signature** (`haul-setup.exe.sig`, by one of the author's two keys).
+  A release without it is still checked as before, through its signed `SHA256SUMS.txt`.
+
+### Fixed
+
+- **Cancelling a download no longer leaves its partial file behind** when yt-dlp created that file before Haul read
+  the line that names it: a file changed after the download started is that download's, whenever its name is read.
+
 ## 1.8.0 - 2026-11-27
 ### Added
 
