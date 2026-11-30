@@ -5,7 +5,7 @@
 
 <p align="center"><img src="docs/images/main-dark-ja.png" width="420" alt="Haul のウィンドウ（ダーク）"></p>
 
-Gabriel Castiglia · 2026 年 11 月 27 日 · バージョン 1.8.0 · GPL-2.0-only · yt-dlp 2026.11.23 でビルド・テスト済み
+Gabriel Castiglia · 2026 年 11 月 30 日 · バージョン 1.8.1 · GPL-2.0-only · yt-dlp 2026.11.23 でビルド・テスト済み
 
 [English](README.md) · [Español](README.es.md) · 日本語
 

@@ -1,7 +1,7 @@
 Haul para Windows
 =================
 
-Gabriel Castiglia · 27 de noviembre de 2026 · versión 1.8.0 · GPL-2.0-only · hecho y probado con
+Gabriel Castiglia · 30 de noviembre de 2026 · versión 1.8.1 · GPL-2.0-only · hecho y probado con
 yt-dlp 2026.11.23
 
 English (README.txt) · Español · 日本語 (README.ja.txt)
@@ -62,8 +62,8 @@ solo: ver Actualizaciones (#actualizaciones).
 
 Los archivos no están firmados con un certificado comercial, así que la primera vez Windows
 SmartScreen puede mostrar «Windows protegió su PC». «Más información» → «Ejecutar de todas formas»
-los abre. El archivo SHA256SUMS.txt de cada versión permite comprobar antes la descarga:
-Get-FileHash haul-setup.exe.
+los abre. Cada versión trae haul-setup.exe.sig, la firma del autor del instalador, que Haul
+comprueba antes de una actualización.
 
 Desinstalación
 --------------
@@ -234,19 +234,20 @@ Si es más nueva, una ventana pequeña pregunta una sola vez: «Actualizar ahora
 una búsqueda, una descarga o una espera de la cola en curso, Haul lo avisa («Ya hay una
 actualización de Haul en curso»), y su avance se ve en la línea de abajo.
 
-Con «Actualizar ahora» todo pasa solo: Haul comprueba primero que el SHA256SUMS.txt de la versión
-lleve la firma del autor (release.sig, que se comprueba con dos claves que trae Haul; una versión
-sin firma válida se rechaza y solo se puede descargar a mano desde su página), después descarga
-haul-setup.exe y lo compara con ese SHA256SUMS.txt; un archivo que no coincide se borra y no se
-ejecuta nunca. Justo antes de ejecutarlo lo vuelve a comprobar y lo mantiene abierto, de modo que
-ningún otro programa pueda cambiarlo, reemplazarlo ni borrarlo hasta que Haul se haya cerrado. Si
-hay una descarga en curso, Haul pregunta antes («Hay descargas en la cola»): «Actualizar ahora» (la
-descarga se detiene y sigue desde sus archivos a medias cuando Haul vuelve), «Cuando termine la
-cola» o «Cancelar». Después guarda la cola, se cierra y ejecuta el programa de instalación en
-silencio, conservando el idioma elegido al instalar; Windows pide permiso, porque Haul se instala
-para todos los usuarios. El programa de instalación espera a que Haul se cierre, instala y vuelve a
-abrir Haul con su cola. Si la instalación no se hizo (por ejemplo, porque se negó el permiso), el
-Haul que se abre lo dice. La consulta a GitHub no lleva más que el nombre del programa y su versión.
+Con «Actualizar ahora» todo pasa solo: Haul descarga haul-setup.exe con la firma del autor
+(haul-setup.exe.sig, que se comprueba con dos claves que trae Haul) y lo comprueba; un archivo que
+la firma no valida se borra y no se ejecuta nunca, y una versión sin firma válida solo se puede
+descargar a mano desde su página. Una versión anterior no trae ese archivo: Haul comprueba entonces
+que su SHA256SUMS.txt lleve la firma del autor (release.sig) y compara el instalador con esa lista.
+Justo antes de ejecutarlo lo vuelve a comprobar y lo mantiene abierto, de modo que ningún otro
+programa pueda cambiarlo, reemplazarlo ni borrarlo hasta que Haul se haya cerrado. Si hay una
+descarga en curso, Haul pregunta antes («Hay descargas en la cola»): «Actualizar ahora» (la descarga
+se detiene y sigue desde sus archivos a medias cuando Haul vuelve), «Cuando termine la cola» o
+«Cancelar». Después guarda la cola, se cierra y ejecuta el programa de instalación en silencio,
+conservando el idioma elegido al instalar; Windows pide permiso, porque Haul se instala para todos
+los usuarios. El programa de instalación espera a que Haul se cierre, instala y vuelve a abrir Haul
+con su cola. Si la instalación no se hizo (por ejemplo, porque se negó el permiso), el Haul que se
+abre lo dice. La consulta a GitHub no lleva más que el nombre del programa y su versión.
 
 La actualización silenciosa es del propio programa de instalación:
 haul-setup.exe /quiet /norestart /HAULWAITPID=<pid> /HAULRELAUNCH=1 espera a que termine ese proceso
@@ -256,12 +257,13 @@ yt-dlp. Los sitios cambian seguido, así que Haul también puede traer un yt-dlp
 vino al instalarlo. Una vez por día (mientras esté marcada «Actualizar yt-dlp solo», como viene) y
 cada vez que se pulsa «Actualizar yt-dlp», Haul le pregunta a GitHub por la última versión oficial
 de yt-dlp. Una más nueva se descarga en %LOCALAPPDATA%\Haul\yt-dlp\<versión>\, se compara con el
-SHA2-256SUMS de la versión y se ejecuta una vez para confirmar su número de versión; solo entonces
-Haul empieza a usarla, y la línea de abajo de la ventana dice «actualizado por Haul». Una descarga
-que ya estaba en curso termina con la copia con la que empezó; las siguientes usan la nueva. La
-copia que vino con Haul no se cambia nunca y se vuelve a usar si no hay una copia comprobada más
-nueva; las copias descargadas más antiguas se borran al abrir Haul. La parte «Motor: yt-dlp» de la
-ventana Acerca de Haul dice qué copia está en uso.
+SHA2-256SUMS de la versión, que tiene que traer la firma del proyecto yt-dlp (SHA2-256SUMS.sig, que
+se comprueba con la clave pública del proyecto que viene dentro de Haul), y se ejecuta una vez para
+confirmar su número de versión; solo entonces Haul empieza a usarla, y la línea de abajo de la
+ventana dice «actualizado por Haul». Una descarga que ya estaba en curso termina con la copia con la
+que empezó; las siguientes usan la nueva. La copia que vino con Haul no se cambia nunca y se vuelve
+a usar si no hay una copia comprobada más nueva; las copias descargadas más antiguas se borran al
+abrir Haul. La parte «Motor: yt-dlp» de la ventana Acerca de Haul dice qué copia está en uso.
 
 Solución de problemas
 ---------------------

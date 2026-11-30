@@ -4,7 +4,7 @@ All notable changes to Haul for Windows. Versions follow [semantic versioning](h
 
 English · [Español](CHANGELOG.es.md) · [日本語](CHANGELOG.ja.md)
 
-## Unreleased
+## 1.8.1 - 2026-11-30
 ### Changed
 
 - **yt-dlp updates are checked by the yt-dlp project's signature:** the release's `SHA2-256SUMS` must carry a valid
