@@ -6,7 +6,8 @@ Gabriel Castiglia · November 30, 2026 · version 1.8.1 · GPL-2.0-only · built
 
 English · Español (README.es.txt) · 日本語 (README.ja.txt)
 
-macOS version: https://github.com/Gabriel-Castiglia/haul (Apple silicon only)
+macOS version: https://github.com/Gabriel-Castiglia/haul (Apple silicon only) · Linux version:
+https://github.com/Gabriel-Castiglia/haul-linux
 
   Windows 10/11 on x64 (64-bit Intel or AMD) only. There is no build for ARM processors.
 
@@ -15,17 +16,17 @@ PDF manual: docs/Haul-manual-en.pdf
 Haul is a Windows app that works as a front end for yt-dlp <https://github.com/yt-dlp/yt-dlp>. The
 app builds the command, shows the progress and manages a download queue. The actual work is done by
 yt-dlp, bundled with the app at a fixed, verified version, and by ffmpeg. It is the Windows sibling
-of the macOS app of the same name: same features, same formats, same behavior. The window can be
-light, dark or follow Windows, in one of twelve colours, and the interface is available in English,
-Spanish and Japanese; it starts in the language chosen in the setup window or, without one, in the
-language of Windows when it is Spanish or Japanese (English otherwise), and remembers the choice.
-Haul keeps itself up to date, and keeps yt-dlp up to date too.
+of the macOS and Linux apps of the same name: same features, same formats, same behaviour. The
+window can be light, dark or follow Windows, in one of twelve colours, and the interface is
+available in English, Spanish and Japanese; it starts in the language chosen in the setup window or,
+without one, in the language of Windows when it is Spanish or Japanese (English otherwise), and
+remembers the choice. Haul keeps itself up to date, and keeps yt-dlp up to date too.
 
 Requirements
 ------------
 
-- Windows 11, or Windows 10 version 1809 or later, on an x64 PC (64-bit Intel or AMD). Tested on
-  Windows 11 Pro.
+- Made for Windows 10 version 1809 or later and Windows 11, on an x64 PC (64-bit Intel or AMD).
+  Tested on Windows 11 Pro; not tested on Windows 10 yet.
 - winget <https://learn.microsoft.com/windows/package-manager/winget/> (the "App Installer" from the
   Microsoft Store, included in Windows 11), which the setup program uses to install FFmpeg and Deno.
 - An internet connection, to download and to check for updates.
@@ -298,7 +299,7 @@ Maintenance
 -----------
 
 Haul is built and tested with yt-dlp 2026.11.23, and that exact copy ships with the app. A pinned
-version keeps the behavior stable and does not depend on the yt-dlp repository staying online. The
+version keeps the behaviour stable and does not depend on the yt-dlp repository staying online. The
 trade-off is that sites change often, and sooner or later a fixed version stops working with them;
 between releases of Haul, the in-app update of yt-dlp covers that (see Updates (#updates)). A new
 release of Haul moves the bundled copy to a newer yt-dlp:

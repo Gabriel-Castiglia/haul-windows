@@ -6,7 +6,8 @@ Gabriel Castiglia · 2026 年 11 月 30 日 · バージョン 1.8.1 · GPL-2.0-
 
 English (README.txt) · Español (README.es.txt) · 日本語
 
-macOS 版: https://github.com/Gabriel-Castiglia/haul（Apple シリコン専用）
+macOS 版: https://github.com/Gabriel-Castiglia/haul（Apple シリコン専用）· Linux 版:
+https://github.com/Gabriel-Castiglia/haul-linux
 
   Windows 10/11 の x64（64 ビットの Intel または AMD）専用です。 ARM
   プロセッサ用のビルドはありません。
@@ -15,7 +16,7 @@ PDF マニュアル: docs/Haul-manual-ja.pdf
 
 Haul は yt-dlp <https://github.com/yt-dlp/yt-dlp> のフロントエンドとして動く Windows
 アプリです。アプリはコマンドを組み立て、進行状況を表示し、ダウンロードのキューを管理します。実際の処理は、検証済みの固定バージョンでアプリに同梱された
-yt-dlp と、ffmpeg が行います。同じ名前の macOS アプリの Windows
+yt-dlp と、ffmpeg が行います。同じ名前の macOS アプリと Linux アプリの Windows
 版で、機能も形式も動作も同じです。ウィンドウはライト、ダーク、または Windows
 に合わせることができ、12
 色から色を選べます。画面は日本語、英語、スペイン語で表示できます。最初はセットアップ
@@ -26,8 +27,8 @@ yt-dlp と、ffmpeg が行います。同じ名前の macOS アプリの Windows
 動作環境
 --------
 
-- Windows 11、または Windows 10 バージョン 1809 以降。x64 の PC（64 ビットの Intel または
-  AMD）。Windows 11 Pro でテストしています。
+- 対象は Windows 10 バージョン 1809 以降と Windows 11。x64 の PC（64 ビットの Intel または
+  AMD）。Windows 11 Pro でテストしています（Windows 10 ではまだテストしていません）。
 - winget <https://learn.microsoft.com/windows/package-manager/winget/>（Microsoft Store の「アプリ
   インストーラー」。Windows 11 には最初から入っています）。セットアップが FFmpeg と Deno
   のインストールに使います。

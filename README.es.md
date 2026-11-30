@@ -9,7 +9,8 @@ Gabriel Castiglia · 30 de noviembre de 2026 · versión 1.8.1 · GPL-2.0-only �
 
 [English](README.md) · Español · [日本語](README.ja.md)
 
-Versión para macOS: <https://github.com/Gabriel-Castiglia/haul> (solo Apple silicon)
+Versión para macOS: <https://github.com/Gabriel-Castiglia/haul> (solo Apple silicon) · versión para Linux:
+<https://github.com/Gabriel-Castiglia/haul-linux>
 
 > **Solo para Windows 10/11 en x64 (Intel o AMD de 64 bits).** No hay versión para procesadores ARM.
 
@@ -18,7 +19,7 @@ Manual en PDF: [`docs/Haul-manual-es.pdf`](docs/Haul-manual-es.pdf)
 Haul es una aplicación de Windows que hace de interfaz de
 [yt-dlp](https://github.com/yt-dlp/yt-dlp). La aplicación arma el comando, muestra el
 avance y maneja una cola de descargas. El trabajo de fondo lo hacen yt-dlp, incluido en la aplicación
-en una versión fija y verificada, y ffmpeg. Es la hermana para Windows de la aplicación de macOS del
+en una versión fija y verificada, y ffmpeg. Es la hermana para Windows de las aplicaciones de macOS y Linux del
 mismo nombre: mismas funciones, mismos formatos, mismo comportamiento. La ventana puede ser clara,
 oscura o seguir a Windows, en uno de doce colores, y la interfaz está en inglés, español y japonés; se abre en el
 idioma elegido en la ventana de instalación o, si no lo hay, en el de Windows cuando es español o japonés (si no, en
@@ -27,7 +28,8 @@ solo, y mantiene actualizado a yt-dlp.
 
 ## Requisitos
 
-- Windows 11, o Windows 10 versión 1809 o posterior, en una PC x64 (Intel o AMD de 64 bits). Probado en Windows 11 Pro.
+- Hecho para Windows 10 versión 1809 o posterior y Windows 11, en una PC x64 (Intel o AMD de 64 bits). Probado en
+  Windows 11 Pro; todavía no se probó en Windows 10.
 - [winget](https://learn.microsoft.com/windows/package-manager/winget/) (el «Instalador de
   aplicación» de Microsoft Store, incluido en Windows 11), que el programa de instalación usa para
   instalar FFmpeg y Deno.
