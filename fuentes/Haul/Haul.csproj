@@ -1,0 +1,79 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Haul.csproj
+    Haul for Windows: a graphical front end for yt-dlp.
+
+    Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
+    Date: October 20, 2026
+    SPDX-License-Identifier: GPL-2.0-only
+
+    This program is free software: you can redistribute it and/or modify it under the terms of
+    the GNU General Public License, version 2, as published by the Free Software Foundation.
+    It is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
+
+    Build and installation: see README.md.
+  -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <!-- Required by the source-generated P/Invoke declarations (LibraryImport). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Haul</RootNamespace>
+    <AssemblyName>Haul</AssemblyName>
+    <ApplicationIcon>..\..\icono\Haul.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.8.1</Version>
+    <!-- The product version of Haul.exe is the plain <Version> above, without the git commit the SDK appends by default. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Haul</Product>
+    <Company>Gabriel Castiglia</Company>
+    <Authors>Gabriel Castiglia</Authors>
+    <Copyright>Copyright (C) 2026 Gabriel Castiglia. GPL-2.0-only.</Copyright>
+    <Description>Graphical front end for yt-dlp</Description>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Application.ThemeMode (the Windows 11 Fluent theme) is still flagged as experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <!-- The bundled yt-dlp version is read from vendor/yt-dlp/VERSION and stored in the assembly. -->
+    <YtDlpVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\vendor\yt-dlp\VERSION').Trim())</YtDlpVersion>
+    <!-- Debug data names source files from the repository root (/_/), not from the folder where it was built. -->
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\'))=/_/</PathMap>
+  </PropertyGroup>
+
+  <!-- "dotnet publish -c Release" produces a single self-contained Haul.exe (no .NET install required);
+       yt-dlp.exe, the plugins and the licenses stay next to it as separate files. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="YtDlpVersion" Value="$(YtDlpVersion)" />
+    <!-- The texts of the setup window, compiled here too so that the self-test checks its three tables. -->
+    <Compile Include="..\..\installer\SetupUI\SetupTexts.cs" Link="Core\SetupTexts.cs" />
+    <Resource Include="..\..\icono\accents\*.ico" Link="Recursos\accents\%(Filename)%(Extension)" />
+    <!-- The yt-dlp project's public key, which checks the signature of every yt-dlp update (Core\FirmaYtDlp.cs), and
+         the signed checksum list of the bundled version, which the self-test checks with it. -->
+    <EmbeddedResource Include="..\..\vendor\yt-dlp\public.key" LogicalName="yt-dlp.public.key" />
+    <EmbeddedResource Include="..\..\vendor\yt-dlp\SHA2-256SUMS" LogicalName="yt-dlp.sums" />
+    <EmbeddedResource Include="..\..\vendor\yt-dlp\SHA2-256SUMS.sig" LogicalName="yt-dlp.sums.sig" />
+    <None Include="..\..\vendor\yt-dlp\yt-dlp.exe" Link="yt-dlp.exe"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\vendor\yt-dlp\licenses\*" Link="licenses\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\plugins\**\*.py" Link="plugins\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\LICENSE" Link="licenses\Haul-LICENSE"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+</Project>

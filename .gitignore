@@ -1,0 +1,16 @@
+build/
+bin/
+obj/
+.DS_Store
+*.user
+.vs/
+__pycache__/
+dist/
+
+# Internal notes (history, build sessions, plans): kept with the working copy, never published
+_internal/
+._*
+*.log
+Thumbs.db
+desktop.ini
+.vscode/
